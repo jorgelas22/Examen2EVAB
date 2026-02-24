@@ -1,27 +1,27 @@
 package es.iesquevedo.dao;
 
 import com.google.gson.reflect.TypeToken;
+import es.iesquevedo.interfaces.ISocioRepository;
 import es.iesquevedo.modelo.Socio;
 import es.iesquevedo.util.GsonFactory;
 
 import java.io.IOException;
-import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.logging.Logger;
 
-public class SocioRepository {
+public class SocioRepository implements ISocioRepository {
     private static final Logger logger = Logger.getLogger(SocioRepository.class.getName());
     private final Path file;
     private final HashMap<String, Socio> socios;
 
-    public SocioRepository() {
-        this.file = Path.of("data/socios.json");
+    // IoC: recibe Path por constructor
+    public SocioRepository(Path filePath) {
+        this.file = filePath;
         this.socios = new HashMap<>();
         load();
     }
@@ -47,6 +47,7 @@ public class SocioRepository {
         }
     }
 
+    @Override
     public boolean create(Socio socio) {
         if (socios.containsKey(socio.getId())) return false;
         socios.put(socio.getId(), socio);
@@ -54,6 +55,7 @@ public class SocioRepository {
         return true;
     }
 
+    @Override
     public boolean deleteById(String id) {
         if (socios.remove(id) != null) {
             save();
@@ -62,10 +64,12 @@ public class SocioRepository {
         return false;
     }
 
+    @Override
     public List<Socio> findAll() {
         return new ArrayList<>(socios.values());
     }
 
+    @Override
     public Optional<Socio> findById(String id) {
         return Optional.ofNullable(socios.get(id));
     }

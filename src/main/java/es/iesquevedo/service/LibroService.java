@@ -1,16 +1,17 @@
 package es.iesquevedo.service;
 
+import es.iesquevedo.interfaces.ILibroRepository;
 import es.iesquevedo.modelo.Libro;
-import es.iesquevedo.dao.LibroRepository;
 
 import java.util.List;
 import java.util.Optional;
 
 public class LibroService {
-    private final LibroRepository repo;
+    private final ILibroRepository repo;
 
-    public LibroService() {
-        this.repo = new LibroRepository();
+    // IoC: recibe repository por constructor
+    public LibroService(ILibroRepository repo) {
+        this.repo = repo;
     }
 
     public boolean altaLibro(Libro libro) {

@@ -1,6 +1,7 @@
 package es.iesquevedo.dao;
 
 import com.google.gson.reflect.TypeToken;
+import es.iesquevedo.interfaces.IPrestamoRepository;
 import es.iesquevedo.modelo.Prestamo;
 import es.iesquevedo.util.GsonFactory;
 
@@ -13,14 +14,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class PrestamoRepository {
-    private Path file;
-    private Type listType = new TypeToken<List<Prestamo>>(){}.getType();
+public class PrestamoRepository implements IPrestamoRepository {
+    private final Path file;
+    private final Type listType = new TypeToken<List<Prestamo>>(){}.getType();
     private List<Prestamo> alquileres = new ArrayList<>();
 
-    public PrestamoRepository()
-    {
-        this.file = Path.of("data", "prestamos.json");
+    // IoC: recibe Path por constructor
+    public PrestamoRepository(Path filePath) {
+        this.file = filePath;
         load();
     }
 
@@ -44,6 +45,7 @@ public class PrestamoRepository {
         }
     }
 
+    @Override
     public boolean create(Prestamo prestamo) {
         load();
         if (findById(prestamo.getId()).isPresent()) return false;
@@ -52,6 +54,7 @@ public class PrestamoRepository {
         return true;
     }
 
+    @Override
     public boolean deleteById(String id) {
         load();
         boolean removed = alquileres.removeIf(a -> a.getId().equals(id));
@@ -59,11 +62,13 @@ public class PrestamoRepository {
         return removed;
     }
 
+    @Override
     public List<Prestamo> findAll() {
         load();
         return alquileres.stream().collect(Collectors.toList());
     }
 
+    @Override
     public Optional<Prestamo> findById(String id) {
         load();
         return alquileres.stream().filter(a -> a.getId().equals(id)).findFirst();

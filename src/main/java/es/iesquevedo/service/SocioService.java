@@ -1,16 +1,17 @@
 package es.iesquevedo.service;
 
+import es.iesquevedo.interfaces.ISocioRepository;
 import es.iesquevedo.modelo.Socio;
-import es.iesquevedo.dao.SocioRepository;
 
 import java.util.List;
 import java.util.Optional;
 
 public class SocioService {
-    private final SocioRepository repo;
+    private final ISocioRepository repo;
 
-    public SocioService() {
-        this.repo = new SocioRepository();
+    // IoC: recibe repository por constructor
+    public SocioService(ISocioRepository repo) {
+        this.repo = repo;
     }
 
     public boolean altaSocio(Socio s) {

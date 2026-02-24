@@ -1,6 +1,7 @@
 package es.iesquevedo.dao;
 
 import com.google.gson.reflect.TypeToken;
+import es.iesquevedo.interfaces.ILibroRepository;
 import es.iesquevedo.modelo.Libro;
 import es.iesquevedo.util.GsonFactory;
 
@@ -13,13 +14,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class LibroRepository {
+public class LibroRepository implements ILibroRepository {
     private final Path file;
     private final Type listType = new TypeToken<List<Libro>>(){}.getType();
     private List<Libro> coches = new ArrayList<>();
 
-    public LibroRepository() {
-        this.file = Path.of("data", "libros.json");
+    // IoC: recibe Path por constructor
+    public LibroRepository(Path filePath) {
+        this.file = filePath;
         load();
     }
 
@@ -47,8 +49,8 @@ public class LibroRepository {
         }
     }
 
+    @Override
     public boolean create(Libro libro) {
-        // recargar estado antes de modificar
         load();
         if (findById(libro.getId()).isPresent()) return false;
         coches.add(libro);
@@ -56,24 +58,27 @@ public class LibroRepository {
         return true;
     }
 
+    @Override
     public boolean deleteById(String id) {
-        // recargar
         load();
         boolean removed = coches.removeIf(c -> c.getId().equals(id));
         if (removed) save();
         return removed;
     }
 
+    @Override
     public List<Libro> findAll() {
         load();
         return coches.stream().collect(Collectors.toList());
     }
 
+    @Override
     public Optional<Libro> findById(String id) {
         load();
         return coches.stream().filter(c -> c.getId().equals(id)).findFirst();
     }
 
+    @Override
     public void update(Libro updated) {
         load();
         for (int i = 0; i < coches.size(); i++) {
